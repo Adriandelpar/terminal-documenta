@@ -78,4 +78,7 @@ def parse(raw: bytes) -> list[Paso]:
     if abierto:
         comando, cwd, inicio = abierto
         pasos.append(Paso(comando, cwd, _salida(texto[inicio:]), None))
+    # El `exit` que cierra la grabación no es un paso (y su "salida" es el pie de `script`).
+    if pasos and pasos[-1].comando.strip() in ("exit", "logout"):
+        pasos.pop()
     return pasos

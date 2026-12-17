@@ -35,6 +35,10 @@ class TestParse(unittest.TestCase):
         raw = C("sleep 1") + "algo\r\n"
         self.assertIsNone(parse(raw.encode())[0].codigo)
 
+    def test_exit_final_no_cuenta(self):
+        raw = C("ls") + "a\r\n" + E(0) + C("exit") + "Script terminado\r\n"
+        self.assertEqual([p.comando for p in parse(raw.encode())], ["ls"])
+
     def test_sin_marcas(self):
         self.assertEqual(parse(b"solo texto"), [])
 
