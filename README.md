@@ -29,7 +29,7 @@ $ td start "montar nginx en vm1"
 ## Instalación
 
 ```bash
-git clone https://github.com/<usuario>/terminal-documenta
+git clone https://github.com/Adriandelpar/terminal-documenta
 python3 -m venv ~/.local/share/td-venv
 ~/.local/share/td-venv/bin/pip install -e terminal-documenta
 ln -s ~/.local/share/td-venv/bin/td ~/.local/bin/td
