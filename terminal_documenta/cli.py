@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import ia
 from .parse import parse
+from .redmine import a_textile
 
 HOOKS = Path(__file__).with_name("hooks.zsh")
 
@@ -71,10 +72,10 @@ def cmd_start(a) -> None:
     print(f"● Grabando «{a.titulo}». Escribe `exit` para terminar y generar el documento.")
     subprocess.run(["script", "-q", "-f", "-O", str(raw), "-c", "zsh -i"], env=env)
     print("■ Grabación terminada.")
-    _generar(d)
+    _generar(d, a.redmine)
 
 
-def _generar(d: Path) -> None:
+def _generar(d: Path, redmine: bool = False) -> None:
     titulo = (d / "titulo.txt").read_text().strip()
     pasos = parse((d / "raw.log").read_bytes())
     if not pasos:
@@ -96,10 +97,30 @@ def _generar(d: Path) -> None:
     destino = out / f"{fecha}-{slug(titulo)}.md"
     destino.write_text(md)
     print(f"✓ {destino}")
+    if redmine:
+        _textile(md, destino)
+
+
+def _textile(md: str, destino: Path) -> None:
+    t = destino.with_suffix(".textile")
+    t.write_text(a_textile(md))
+    print(f"✓ {t}  (formato Redmine: copia y pega)")
 
 
 def cmd_gen(a) -> None:
-    _generar(_buscar(a.sesion))
+    _generar(_buscar(a.sesion), a.redmine)
+
+
+def cmd_redmine(a) -> None:
+    d = _buscar(a.sesion)
+    doc = d / "documento.md"
+    if not doc.exists():
+        sys.exit(f"td: {d.name} aún no tiene documento; genera uno con `td gen {d.name}`")
+    titulo = (d / "titulo.txt").read_text().strip()
+    fecha = datetime.strptime(d.name[:13], "%Y%m%d-%H%M").strftime("%Y-%m-%d")
+    out = _salida()
+    out.mkdir(parents=True, exist_ok=True)
+    _textile(doc.read_text(), out / f"{fecha}-{slug(titulo)}.md")
 
 
 def cmd_list(a) -> None:
@@ -115,10 +136,15 @@ def main(argv: list[str] | None = None) -> None:
     sub = p.add_subparsers(dest="orden", required=True)
     s = sub.add_parser("start", help="empieza a grabar (termina con `exit`)")
     s.add_argument("titulo", help="qué vas a hacer, p. ej. \"montar nginx\"")
+    s.add_argument("--redmine", action="store_true", help="genera también la versión Textile para Redmine")
     s.set_defaults(f=cmd_start)
     g = sub.add_parser("gen", help="(re)genera el documento de una sesión")
     g.add_argument("sesion", nargs="?", help="nombre o parte del nombre; por defecto la última")
+    g.add_argument("--redmine", action="store_true", help="genera también la versión Textile para Redmine")
     g.set_defaults(f=cmd_gen)
+    r = sub.add_parser("redmine", help="convierte a formato Redmine un documento ya generado (sin IA)")
+    r.add_argument("sesion", nargs="?", help="nombre o parte del nombre; por defecto la última")
+    r.set_defaults(f=cmd_redmine)
     sub.add_parser("list", help="lista las sesiones grabadas").set_defaults(f=cmd_list)
     a = p.parse_args(argv)
     a.f(a)

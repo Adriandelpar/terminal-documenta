@@ -41,7 +41,10 @@ ln -s ~/.local/share/td-venv/bin/td ~/.local/bin/td
 |---|---|
 | `td start "título"` | Empieza a grabar. `exit` (o Ctrl-D) termina y genera el documento. |
 | `td gen [sesión]` | Vuelve a generar el documento (por defecto, de la última sesión). |
+| `td redmine [sesión]` | Convierte el documento a formato Redmine (Textile: `h2.`, `h3.`, `<pre>`, `@código@`) para copiar y pegar. Sin IA. |
 | `td list` | Lista las sesiones (`✓` = ya tiene documento). |
+
+`td start --redmine` y `td gen --redmine` generan a la vez el `.md` y el `.textile`.
 
 Variables opcionales:
 
